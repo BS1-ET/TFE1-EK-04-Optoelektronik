@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFE 1 · EK · Escape-Room Prüfstand EOL-7</title>
+<style>
+:root{--rot:#C62828;--gelb:#ffca28;--dunkel:#1b2328;--panel:#263238;--hell:#eceff1;--gruen:#43a047;--grau:#90a4ae}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#11181c;color:#e8eef1}
+header{display:flex;align-items:center;gap:18px;padding:10px 22px;background:#fff;color:#222;border-bottom:3px solid var(--rot)}
+header img{height:54px}
+header small{color:var(--rot);font-weight:bold;font-size:.8rem;display:block}
+header h1{margin:2px 0 0;font-size:1.25rem}
+.wrap{max-width:1080px;margin:16px auto;padding:0 14px}
+.code{display:flex;gap:10px;align-items:center;justify-content:center;background:#000;border:2px solid #37474f;border-radius:10px;padding:12px;margin-bottom:14px}
+.code span.z{width:48px;height:60px;border-radius:6px;background:#0d1417;border:2px solid #455a64;display:flex;align-items:center;justify-content:center;font:bold 2rem 'Courier New',monospace;color:var(--gelb);text-shadow:0 0 8px rgba(255,202,40,.6)}
+.code span.z.leer{color:#37474f;text-shadow:none}
+.code .lbl{font-size:.8rem;color:var(--grau);margin-right:6px}
+.pfad{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+.pfad button{background:var(--panel);color:#fff;border:2px solid #37474f;border-radius:8px;padding:10px 6px;cursor:pointer;font-size:.88rem;line-height:1.25}
+.pfad button b{display:block;font-size:1.3rem}
+.pfad button.akt{border-color:var(--gelb);box-shadow:0 0 0 2px rgba(255,202,40,.25)}
+.pfad button.okx{border-color:var(--gruen)}
+.pfad button.zu{color:#607d8b;cursor:not-allowed}
+.raum{background:var(--hell);color:#222;border-radius:10px;padding:20px 26px;box-shadow:0 6px 24px rgba(0,0,0,.5);min-height:420px}
+.raum h2{margin-top:0;color:var(--dunkel)}
+.story{background:#fff8e1;border-left:5px solid #f9a825;padding:10px 14px;border-radius:4px;margin:10px 0}
+.box{background:#fff;border:1px solid #cfd8dc;border-radius:8px;padding:12px 16px;margin:12px 0}
+.box h3{margin:0 0 8px;font-size:1rem}
+select,input{padding:5px 7px;font-size:.95rem;border:1px solid #90a4ae;border-radius:4px}
+input{width:110px}
+button.los{background:var(--rot);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:.95rem;cursor:pointer;margin-top:8px}
+button.hilf{background:#546e7a;color:#fff;border:0;border-radius:6px;padding:6px 11px;font-size:.85rem;cursor:pointer;margin:4px 6px 0 0}
+.hk{display:none;background:#e3f2fd;border-left:4px solid #1565c0;padding:8px 12px;margin-top:8px;font-size:.92rem}
+.fb{margin-top:8px;padding:7px 11px;border-radius:6px;display:none;font-size:.93rem}
+.fb.r{display:block;background:#e8f5e9;color:#1b5e20}.fb.f{display:block;background:#ffebee;color:#b71c1c}
+table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #b0bec5;padding:5px 9px;font-size:.92rem;text-align:left}th{background:#eceff1}
+.zeile{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.koord{font-size:.75rem;color:#78909c}
+a{color:#0d47a1}
+.ok{color:#2e7d32;font-weight:bold}
+.zeit{font:bold 1rem 'Courier New',monospace;color:var(--gelb);margin-left:auto}
+footer{max-width:1080px;margin:14px auto 20px;color:#78909c;font-size:.75rem;display:flex;justify-content:space-between;padding:0 14px}
+</style>
+</head>
+<body>
+<header>
+<img src="logo_technikerschule.jpg" alt="Technikerschule Bayreuth – Fahrzeugtechnik und Elektromobilität">
+<div><small>TFE 1 · Elektronik · LS EK 4 · Woche 17–18</small><h1>Escape-Room: Prüfstand EOL-7 ist gesperrt</h1></div>
+</header>
+<div class="wrap">
+<div class="code"><span class="lbl">Freigabecode</span><span class="z leer" id="z1">?</span><span class="z leer" id="z2">?</span><span class="z leer" id="z3">?</span><span class="z leer" id="z4">?</span><span class="z leer" id="z5">?</span><span class="zeit" id="zeit">00:00</span></div>
+<div class="pfad" id="pfad"></div>
+<div class="raum" id="raum"></div>
+</div>
+<footer><span>Staatliche Technikerschule Bayreuth · Fachschule für Fahrzeugtechnik und Elektromobilität</span><span>Betrieb und Personen fiktiv · keine Lösungen auf dieser Seite</span></footer>
+<script>
+const P='pdf/', K='tfe1ek4_';
+const L=(f,t)=>`<a target="_blank" rel="noopener" href="${P}${f}">${t}</a>`;
+const st={get:k=>{try{return JSON.parse(localStorage.getItem(K+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}};
+async function h(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
+const num=v=>parseFloat(String(v).replace(',','.').trim());
+const r=(x,s)=>Math.round(x/s)*s;
+const fmt=x=>String(+x.toFixed(3));
+const RAEUME=[
+ {t:'Das Farbregal',w:'Woche 17'},{t:'Der Vorwiderstand',w:'Woche 17'},{t:'Das Lichtmessgerät',w:'Woche 17'},
+ {t:'Die Trennstelle',w:'Woche 18'},{t:'Der Regensensor',w:'Woche 18'},{t:'Labor-Siegel',w:'Woche 17–18'},{t:'Freigabe',w:'Woche 18'}];
+let code=st.get('code')||[null,null,null,null,null];
+let siegel=st.get('siegel')||{A:false,B:false};
+let akt=st.get('akt')??-1;
+const INFO1=L('TFE1_EK_320-Infoblatt-Optoelektronik-I-28.pdf','Infoblatt Optoelektronik I'), INFO2=L('TFE1_EK_330-Infoblatt-Optoelektronik-II-28.pdf','Infoblatt Optoelektronik II');
+function frei(i){if(i<5)return i===0||code[i-1]!==null; if(i===5)return code[0]!==null; return code.every(c=>c!==null)}
+function fertig(i){if(i<5)return code[i]!==null; if(i===5)return siegel.A&&siegel.B; return st.get('frei')===true}
+function zeigeCode(){code.forEach((c,i)=>{const e=document.getElementById('z'+(i+1));e.textContent=c??'?';e.className='z'+(c===null?' leer':'')})}
+function pfad(){const p=document.getElementById('pfad');p.innerHTML='';
+ RAEUME.forEach((rr,i)=>{const b=document.createElement('button');const ok=fertig(i);
+  b.innerHTML=`<b>${ok?'✔':(frei(i)?'🔓':'🔒')} ${i<5?i+1:(i===5?'L':'★')}</b>${rr.t}<br><small>${rr.w}</small>`;
+  b.className=(i===akt?'akt ':'')+(ok?'ok':(frei(i)?'':'zu'));
+  b.onclick=()=>{if(frei(i)){akt=i;st.set('akt',i);zeige()}};p.appendChild(b)})}
+function hilfe(id,s1,s2){return `<button class="hilf" onclick="document.getElementById('${id}1').style.display='block'">Hilfe Stufe 1 · Denkanstoß</button><button class="hilf" onclick="document.getElementById('${id}2').style.display='block'">Hilfe Stufe 2 · So geht's</button><div class="hk" id="${id}1">${s1}</div><div class="hk" id="${id}2">${s2}</div>`}
+function sel(id,opts){return `<select id="${id}"><option value="">– wählen –</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`}
+const v=id=>document.getElementById(id).value;
+function geloest(i,z,txt){code[i]=z;st.set('code',code);const fb=document.getElementById('fb');fb.className='fb r';fb.innerHTML=`<b>Richtig!</b> ${txt} <b>Codestelle ${i+1}: ${z}</b>. ${i<4?'Der nächste Raum ist offen.':'Alle fünf Codestellen gefunden – jetzt noch die Labor-Siegel.'}`;zeigeCode();pfad()}
+function falsch(t){const fb=document.getElementById('fb');fb.className='fb f';fb.innerHTML=t+' Prüfen Sie Ihre Rechnung oder nutzen Sie die Hilfekarten.'}
+const START=`<h2>Auftrag: Serienstart morgen – und der Prüfstand ist gesperrt</h2>
+<div class="story"><b>Lichtwerk Automotive GmbH, Bayreuth · Qualitätssicherung · Montag, 7:15 Uhr</b><br>
+Morgen läuft die neue Nutzfahrzeug-Rückleuchte <b>LR-24</b> in Serie an. Jede Leuchte wird am End-of-Line-Prüfstand <b>EOL-7</b> geprüft: Eine Fotodiode misst die Helligkeit, ein Optokoppler meldet das Ergebnis an die Prüfstandssteuerung.
+Ihr Kollege Stefan Brandl hat den Prüfstand eingerichtet und mit einem <b>fünfstelligen Freigabecode</b> gesperrt – und ist seit heute im Urlaub, nicht erreichbar.
+Auf seinem Schreibtisch liegen seine Prüfunterlagen. Jede Unterlage verrät eine Stelle des Codes, aber nur, wenn man sie fachlich richtig löst.</div>
+<p><b>Ihr Auftrag als Technikerin bzw. Techniker der Qualitätssicherung:</b> Lösen Sie im Team die fünf Räume, holen Sie sich im Labor die beiden Siegel, geben Sie den Prüfstand frei und dokumentieren Sie Ihr Wissen als Lernkarten, damit das nächste Team ohne Herrn Brandl auskommt.</p>
+<div class="box"><h3>So arbeiten Sie</h3><table>
+<tr><th>Phase</th><td>Woche 17: Räume 1–3 und Labor A · Woche 18: Räume 4–5, Labor B, Freigabe, Lernkarten</td></tr>
+<tr><th>Sozialform</th><td>Teams zu dritt, Rollen: Rechnen · Nachschlagen · Prüfen und Protokoll (Rollen je Raum wechseln) – Tipps: Methodenblatt <a target="_blank" rel="noopener" href="https://bs1-et.github.io/BS1-Methoden/#teamarbeit">Teamarbeit</a></td></tr>
+<tr><th>Zeit</th><td>ca. 15–20 Minuten je Raum – die Uhr oben läuft ab dem ersten Raum</td></tr>
+<tr><th>Kontrolle</th><td>Die Seite prüft Ihre Antwort. Erst bei richtiger Lösung erscheint die Codestelle und der nächste Raum öffnet sich.</td></tr>
+<tr><th>Unterlagen</th><td>${L('TFE1_EK_310-Leitsituation-Optoelektronik-28.pdf','Leitsituation')} · ${INFO1} · ${INFO2} · ${L('TFE1_EK_321-Labor-A-LED-Fotodiode-28.pdf','Labor A')} · ${L('TFE1_EK_331-Labor-B-Optokoppler-28.pdf','Labor B')} · ${L('TFE1_EK_340-Lernkarten-28.pdf','Lernkarten')} · ${L('TFE1_EK_390-Hilfekarten-28.pdf','Hilfekarten')} · ${L('TFE1_EK_391-Punktmatrix-28.pdf','Punktmatrix')} · Tabellenbuch · Taschenrechner</td></tr></table></div>
+<button class="los" onclick="akt=0;st.set('akt',0);if(!st.get('t0'))st.set('t0',Date.now());zeige()">Raum 1 betreten</button>`;
+const R=[];
+R[0]=()=>`<h2>Raum 1 · Das Farbregal</h2>
+<div class="story">Neben dem Prüfstand steht ein Regal mit drei beschrifteten Kisten LEDs: <b>rot (Bremslicht)</b>, <b>weiß (Kennzeichenleuchte)</b> und <b>infrarot (Regen-Licht-Sensor)</b>. Auf einem Zettel von Herrn Brandl steht: <i>„Material falsch zugeordnet = falsche U<sub>F</sub> im Prüfprogramm. Erste Stelle = erste Ziffer der IR-Wellenlänge.“</i></div>
+<div class="box"><h3>a) Ordnen Sie jeder LED das Halbleitermaterial zu. <span class="koord">IA2</span></h3>
+<div class="zeile"><label>rot ${sel('m1',['GaAs','AlGaInP','InGaN'])}</label><label>weiß ${sel('m2',['GaAs','AlGaInP','InGaN'])}</label><label>infrarot ${sel('m3',['GaAs','AlGaInP','InGaN'])}</label></div>
+${hilfe('h1a','Welche Farbe braucht am meisten Energie je Photon? Dort ist der Bandabstand am größten – und der Bandabstand hängt vom Material ab.','Schauen Sie in die Tabelle in Abschnitt 1 des Infoblatts Optoelektronik I.')}</div>
+<div class="box"><h3>b) Die IR-LED besteht aus GaAs mit W<sub>g</sub> = 1,42 eV. Berechnen Sie die Wellenlänge in nm. <span class="koord">IA3</span></h3>
+<p>λ = <input id="lam" inputmode="decimal"> nm <small>(auf 10 nm gerundet genügt)</small></p>
+${hilfe('h1b','Die Energie eines Photons ist W = h · c / λ. Stellen Sie nach λ um.','λ in nm ≈ 1240 / (W<sub>g</sub> in eV). Setzen Sie den Bandabstand ein und runden Sie auf 10 nm.')}</div>
+<button class="los" onclick="pruef(0)">Lösung prüfen</button><div class="fb" id="fb"></div>`;
+R[1]=()=>`<h2>Raum 2 · Der Vorwiderstand</h2>
+<div class="story">Am Prüfstand hängt der Schaltplan der LR-24: <b>6 rote LEDs in Reihe</b> (U<sub>F</sub> = 2,1 V bei I<sub>F</sub> = 20 mA) mit <b>Verpolschutzdiode</b> 1N4007 (U<sub>F</sub> = 0,7 V) und einem Vorwiderstand. Der Wert ist herausgerissen. Daneben: <i>„Auslegung auf höchste Bordnetzspannung des Lkw. Zweite Stelle = Einerstelle des Stroms bei 24 V in mA.“</i></div>
+<div class="box"><h3>a) Berechnen Sie den Vorwiderstand für die höchste Bordnetzspannung. <span class="koord">IA3</span></h3><p>R<sub>V</sub> = <input id="a"> Ω</p>
+${hilfe('h2a','Welche Spannung liegt im 24-V-Netz beim Laden höchstens an? Siehe Infoblatt, Tabelle Bordnetz. Am Widerstand liegt, was die Dioden übrig lassen.','R<sub>V</sub> = (U<sub>B,max</sub> − U<sub>V1</sub> − 6 · U<sub>F</sub>) / I<sub>F</sub> mit U<sub>B,max</sub> = 28,8 V.')}</div>
+<div class="box"><h3>b) Wählen Sie den Normwert (E12) und die Belastbarkeit. <span class="koord">IA3</span></h3>
+<div class="zeile"><label>E12-Wert ${sel('b',['680','750','820','1000'])} Ω</label><label>Belastbarkeit ${sel('c',['0,125 W','0,25 W','0,5 W'])}</label></div>
+${hilfe('h2b','Normwert: nicht kleiner als der berechnete Wert – sonst wird der Strom zu groß. Belastbarkeit: Rechnen Sie P mit dem tatsächlichen Strom am gewählten Widerstand.','Nächstgrößerer E12-Wert. Dann I = 15,5 V / R und P = I² · R. Wählen Sie die nächstgrößere Baugröße mit Reserve.')}</div>
+<div class="box"><h3>c) Welcher Strom fließt mit diesem Widerstand bei 24 V? <span class="koord">IA3</span></h3><p>I<sub>F</sub> = <input id="d"> mA <small>(ganze Zahl)</small></p></div>
+<button class="los" onclick="pruef(1)">Lösung prüfen</button><div class="fb" id="fb"></div>`;
+R[2]=()=>`<h2>Raum 3 · Das Lichtmessgerät</h2>
+<div class="story">Der Prüfstand misst die Helligkeit jeder Leuchte mit einer <b>Si-Fotodiode im Sperrbetrieb</b> (Empfindlichkeit S = 0,05 µA/lx) und einem Lastwiderstand <b>R<sub>L</sub> = 47 kΩ</b> an 5 V. Notiz: <i>„Leuchte i. O., wenn U<sub>R</sub> ≥ 1,5 V. Dritte Stelle = erste Ziffer der Grenz-Beleuchtungsstärke.“</i></div>
+<div class="box"><h3>a) Welche Spannung U<sub>R</sub> misst der Prüfstand bei 800 lx? <span class="koord">IA3</span></h3><p>U<sub>R</sub> = <input id="a"> V</p>
+${hilfe('h3a','Die Fotodiode liefert einen Strom, der proportional zur Beleuchtungsstärke ist. Der Lastwiderstand macht daraus eine Spannung.','I<sub>P</sub> = S · E<sub>v</sub>, dann U<sub>R</sub> = I<sub>P</sub> · R<sub>L</sub>. Achten Sie auf µA und kΩ.')}</div>
+<div class="box"><h3>b) Ab welcher Beleuchtungsstärke gilt die Leuchte als i. O.? <span class="koord">IA3</span></h3><p>E<sub>v,min</sub> = <input id="b"> lx <small>(auf 10 lx gerundet)</small></p>
+${hilfe('h3b','Rechnen Sie rückwärts: Welcher Fotostrom erzeugt an 47 kΩ genau 1,5 V?','I<sub>P</sub> = 1,5 V / 47 kΩ, dann E<sub>v</sub> = I<sub>P</sub> / S.')}</div>
+<button class="los" onclick="pruef(2)">Lösung prüfen</button><div class="fb" id="fb"></div>`;
+R[3]=()=>`<h2>Raum 4 · Die Trennstelle</h2>
+<div class="story">Das Prüfergebnis geht vom 24-V-Ausgang der Prüfstandssteuerung über einen <b>Optokoppler</b> (U<sub>F</sub> = 1,2 V, CTR ≥ 50 %) an den Mikrocontroller der Messkarte (5 V, Pull-up R<sub>C</sub> = 4,7 kΩ am Kollektor). Laut Datenblatt soll I<sub>F</sub> = 10 mA betragen. Notiz: <i>„Vierte Stelle = erste Ziffer des garantierten Kollektorstroms in mA.“</i></div>
+<div class="box"><h3>a) Berechnen Sie den Vorwiderstand der Optokoppler-LED und wählen Sie den E12-Wert. <span class="koord">IA3</span></h3>
+<div class="zeile"><label>R<sub>V</sub> = <input id="a"> Ω</label><label>E12 ${sel('b',['1,8 kΩ','2,2 kΩ','2,7 kΩ'])}</label></div>
+${hilfe('h4a','Die Optokoppler-LED ist eine LED wie in Raum 2 – nur mit anderer Durchlassspannung.','R<sub>V</sub> = (24 V − 1,2 V) / 10 mA. Beim E12-Wert darf der Strom etwas über 10 mA liegen, wenn I<sub>F,max</sub> (meist 50 mA) eingehalten wird – nehmen Sie den nächstliegenden Wert.')}</div>
+<div class="box"><h3>b) Welcher Kollektorstrom ist mit dem E12-Wert mindestens garantiert? <span class="koord">IA3</span></h3><p>I<sub>C,min</sub> = <input id="c"> mA <small>(eine Nachkommastelle)</small></p>
+${hilfe('h4b','CTR (Current Transfer Ratio) = I<sub>C</sub> / I<sub>F</sub>. Rechnen Sie erst den echten LED-Strom mit dem Normwiderstand.','I<sub>F</sub> = 22,8 V / 2,2 kΩ, dann I<sub>C,min</sub> = 0,5 · I<sub>F</sub>. Zum Vergleich: Für sicheres Low braucht der Pull-up nur (5 V − 0,2 V) / 4,7 kΩ.')}</div>
+<div class="box"><h3>c) Welchen Pegel sieht der Mikrocontroller, wenn der SPS-Ausgang 24 V führt? <span class="koord">IA2</span></h3><p>${sel('d',['High','Low'])}</p></div>
+<button class="los" onclick="pruef(3)">Lösung prüfen</button><div class="fb" id="fb"></div>`;
+R[4]=()=>`<h2>Raum 5 · Der Regensensor</h2>
+<div class="story">Letzte Unterlage: ein Schnittbild des Regen-Licht-Sensors aus dem Lkw, mit dem die LR-24 bei Dämmerung automatisch eingeschaltet wird. Notiz: <i>„Fünfte Stelle = erster Buchstabe dessen, was der Fotostrom bei Regen tut – groß geschrieben.“</i></div>
+<div class="box"><h3>Ergänzen Sie die Funktionsbeschreibung. <span class="koord">IA2</span></h3>
+<p>1. Eine IR-LED strahlt schräg in die Windschutzscheibe. Bei trockener Scheibe wird das Licht an der Außenseite ${sel('a',['absorbiert','total','gestreut'])} reflektiert.</p>
+<p>2. Liegen Tropfen auf der Scheibe, tritt ein Teil des Lichts aus. Der Fotostrom des Empfängers ${sel('b',['steigt','bleibt','sinkt'])}.</p>
+<p>3. Als Empfänger dient eine ${sel('c',['Fotodiode','Glühlampe','Z-Diode'])}, weil sie schnell und linear misst.</p>
+<p>4. Man verwendet Infrarot, weil es den Fahrer nicht ${sel('d',['blendet','erwärmt','stört beim Funk'])}.</p>
+${hilfe('h5','Denken Sie an ein Glas Wasser: Von der Seite schräg betrachtet spiegelt die Oberfläche wie ein Spiegel. Was ändert ein Tropfen auf der Oberfläche?',`Totalreflexion an der Grenzfläche Glas–Luft; Wasser hat eine ähnliche Brechzahl wie Glas, das Licht wird ausgekoppelt. Siehe ${INFO2}, Abschnitt 3.`)}</div>
+<button class="los" onclick="pruef(4)">Lösung prüfen</button><div class="fb" id="fb"></div>`;
+R[5]=()=>`<h2>Labor-Siegel</h2>
+<p>Der Prüfstand nimmt nur Codes von Teams an, die die Bauteile auch selbst gemessen haben. Tragen Sie Ihre <b>Messwerte</b> ein. Liegen sie im Bereich der Datenblätter, erhalten Sie das Siegel.</p>
+<div class="box"><h3>Siegel A · LEDs und Fotodiode (Woche 17, ${L('TFE1_EK_321-Labor-A-LED-Fotodiode-28.pdf','Labor A')}) ${siegel.A?'<span class="ok">✔ erteilt</span>':''}</h3>
+<div class="zeile"><label>U<sub>F</sub> rot bei 10 mA <input id="la1"> V</label><label>U<sub>F</sub> weiß <input id="la2"> V</label><label>U<sub>F</sub> IR <input id="la3"> V</label></div>
+<div class="zeile" style="margin-top:6px"><label>U<sub>R</sub> Fotodiode abgedunkelt <input id="la4"> V</label><label>U<sub>R</sub> mit Handylampe <input id="la5"> V</label></div>
+<button class="los" onclick="siegelA()">Siegel A prüfen</button><div class="fb" id="fbA"></div></div>
+<div class="box"><h3>Siegel B · Optokoppler (Woche 18, ${L('TFE1_EK_331-Labor-B-Optokoppler-28.pdf','Labor B')}) ${siegel.B?'<span class="ok">✔ erteilt</span>':''}</h3>
+<div class="zeile"><label>I<sub>F</sub> gemessen <input id="lb1"> mA</label><label>I<sub>C</sub> gemessen <input id="lb2"> mA</label></div>
+<button class="los" onclick="siegelB()">Siegel B prüfen</button><div class="fb" id="fbB"></div></div>`;
+R[6]=()=>{const ok=siegel.A&&siegel.B;return `<h2>Freigabe des Prüfstands EOL-7</h2>
+${ok?`<div class="box"><h3>Geben Sie den Freigabecode und Ihr Team ein.</h3><div class="zeile"><label>Code <input id="fc" style="width:120px"></label><label>Team <input id="ft" style="width:240px" placeholder="Namen (nur Vornamen)"></label></div>
+<button class="los" onclick="freigabe()">Prüfstand freigeben</button><div class="fb" id="fb"></div></div>`:
+`<div class="story">Noch nicht möglich: Es fehlen ${!siegel.A?'Siegel A':''}${!siegel.A&&!siegel.B?' und ':''}${!siegel.B?'Siegel B':''} aus dem Labor.</div>`}
+<div class="box"><h3>Danach: Lernkarten</h3><p>Erstellen Sie im Team die Lernkarten (${L('TFE1_EK_340-Lernkarten-28.pdf','Vorlage Lernkarten')}): Je Raum eine Karte mit Begriff, Formel oder Merksatz und einem Rechenbeispiel mit <b>eigenen</b> Zahlen. Die Karten bekommt das nächste Team.</p>
+<p>Zum Abschluss: ${L('TFE1_EK_391-Punktmatrix-28.pdf','Punktmatrix')} ausfüllen · Methodenblatt <a target="_blank" rel="noopener" href="https://bs1-et.github.io/BS1-Methoden/#selbstreflexion">Selbstreflexion</a></p></div>`};
+const CHK={
+ 0:async()=>{const a=['m1','m2','m3'].map(v).join('|');const l=num(v('lam'));const lr=r(l,10);
+   const okA=await h('r1a:'+a)==='18ed8d0b98a8d982',okB=!isNaN(l)&&await h('r1b:'+lr)==='bbd0671c7574e68e';
+   if(okA&&okB)geloest(0,String(lr)[0],`Die IR-LED sendet bei etwa ${lr} nm – unsichtbar für das Auge, ideal für den Regen-Licht-Sensor.`);
+   else falsch((okA?'Teil a) stimmt. ':'Teil a) stimmt noch nicht. ')+(okB?'Teil b) stimmt.':'Teil b) stimmt noch nicht.'))},
+ 1:async()=>{const a=r(num(v('a')),5),b=v('b'),c=v('c').replace(' W','').replace(',','.'),d=Math.round(num(v('d')));
+   if(await h(`r2:${a}|${b}|${c}|${d}`)==='734a892d6ba66fda')geloest(1,String(d%10),'Mit dem Normwiderstand bleibt der Strom auch beim Laden unter 20 mA, bei 24 V leuchtet die Leuchte etwas schwächer.');
+   else falsch('Mindestens ein Wert stimmt noch nicht.')},
+ 2:async()=>{const a=r(num(v('a')),0.05),b=r(num(v('b')),10);
+   if(await h(`r3:${fmt(a)}|${b}`)==='3a9dc312dde6e237')geloest(2,String(b)[0],'Bei geringerer Helligkeit erkennt der Prüfstand die Leuchte als fehlerhaft.');
+   else falsch('Mindestens ein Wert stimmt noch nicht.')},
+ 3:async()=>{const a=r(num(v('a')),10),b=v('b')==='2,2 kΩ'?'2.2k':v('b'),c=r(num(v('c')),0.1),d=v('d');
+   if(await h(`r4:${a}|${b}|${fmt(c)}|${d}`)==='f7f0eea809c649a0')geloest(3,String(Math.floor(c)),'Der Optokoppler trennt die 24-V-Steuerung galvanisch von der 5-V-Elektronik – und invertiert dabei das Signal.');
+   else falsch('Mindestens ein Wert stimmt noch nicht.')},
+ 4:async()=>{const a=['a','b','c','d'].map(v);
+   if(await h('r5:'+a.join('|'))==='a9590a771c88d6fe')geloest(4,a[1][0].toUpperCase(),'So erkennt der Sensor Regen, ohne den Fahrer zu blenden.');
+   else falsch('Mindestens eine Ergänzung stimmt noch nicht.')}};
+async function pruef(i){await CHK[i]()}
+function inR(x,a,b){return !isNaN(x)&&x>=a&&x<=b}
+function siegelA(){const w=['la1','la2','la3','la4','la5'].map(i=>num(v(i)));const fb=document.getElementById('fbA');
+ const ok=inR(w[0],1.6,2.4)&&inR(w[1],2.6,3.6)&&inR(w[2],1.0,1.6)&&inR(w[3],0,0.5)&&w[4]>w[3]+0.3;
+ if(ok){siegel.A=true;st.set('siegel',siegel);fb.className='fb r';fb.innerHTML='<b>Siegel A erteilt.</b> Ihre Messwerte passen zu den Datenblättern.';pfad()}
+ else{fb.className='fb f';fb.innerHTML='Mindestens ein Wert liegt außerhalb des erwarteten Bereichs. Prüfen Sie Polung, Messbereich und Strombegrenzung – und messen Sie nach.'}}
+function siegelB(){const f=num(v('lb1')),c=num(v('lb2'));const fb=document.getElementById('fbB');const ctr=c/f*100;
+ if(inR(f,8,12)&&inR(ctr,50,600)){siegel.B=true;st.set('siegel',siegel);fb.className='fb r';fb.innerHTML=`<b>Siegel B erteilt.</b> CTR = ${ctr.toFixed(0)} % – im Bereich des Datenblatts (50–600 %).`;pfad()}
+ else{fb.className='fb f';fb.innerHTML='Der Messwert passt noch nicht (I<sub>F</sub> etwa 10 mA, CTR zwischen 50 und 600 %). Prüfen Sie den Aufbau nach Labor B.'}}
+function freigabe(){const c=v('fc').trim().toUpperCase();const fb=document.getElementById('fb');
+ if(c===code.join('')){st.set('frei',true);const t0=st.get('t0'),m=t0?Math.round((Date.now()-t0)/60000):0;
+  fb.className='fb r';fb.innerHTML=`<b>Prüfstand EOL-7 freigegeben.</b> Team: ${v('ft').replace(/[<>]/g,'')} · Bearbeitungszeit: ${m} min. Machen Sie einen Screenshot für Ihr Protokoll und zeigen Sie ihn der Lehrkraft.`;pfad()}
+ else{fb.className='fb f';fb.innerHTML='Der Code stimmt nicht mit den gefundenen Stellen überein.'}}
+function zeige(){pfad();zeigeCode();document.getElementById('raum').innerHTML=akt<0?START:R[akt]()}
+setInterval(()=>{const t0=st.get('t0');if(!t0||st.get('frei'))return;const s=Math.floor((Date.now()-t0)/1000);
+ document.getElementById('zeit').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+zeige();
+</script>
+</body>
+</html>
