@@ -73,7 +73,7 @@ const RAEUME=[
 let code=st.get('code')||[null,null,null,null,null];
 let siegel=st.get('siegel')||{A:false,B:false};
 let akt=st.get('akt')??-1;
-const INFO1=L('TFE1_EK_320-Infoblatt-Optoelektronik-I-28.pdf','Infoblatt Optoelektronik I'), INFO2=L('TFE1_EK_330-Infoblatt-Optoelektronik-II-28.pdf','Infoblatt Optoelektronik II');
+const INFO1=L('320_EK_Infoblatt-Optoelektronik-I_27.pdf','Infoblatt Optoelektronik I'), INFO2=L('330_EK_Infoblatt-Optoelektronik-II_27.pdf','Infoblatt Optoelektronik II');
 function frei(i){if(i<5)return i===0||code[i-1]!==null; if(i===5)return code[0]!==null; return code.every(c=>c!==null)}
 function fertig(i){if(i<5)return code[i]!==null; if(i===5)return siegel.A&&siegel.B; return st.get('frei')===true}
 function zeigeCode(){code.forEach((c,i)=>{const e=document.getElementById('z'+(i+1));e.textContent=c??'?';e.className='z'+(c===null?' leer':'')})}
@@ -98,7 +98,7 @@ Auf seinem Schreibtisch liegen seine Prüfunterlagen. Jede Unterlage verrät ein
 <tr><th>Sozialform</th><td>Teams zu dritt, Rollen: Rechnen · Nachschlagen · Prüfen und Protokoll (Rollen je Raum wechseln) – Tipps: Methodenblatt <a target="_blank" rel="noopener" href="https://bs1-et.github.io/BS1-Methoden/#teamarbeit">Teamarbeit</a></td></tr>
 <tr><th>Zeit</th><td>ca. 15–20 Minuten je Raum – die Uhr oben läuft ab dem ersten Raum</td></tr>
 <tr><th>Kontrolle</th><td>Die Seite prüft Ihre Antwort. Erst bei richtiger Lösung erscheint die Codestelle und der nächste Raum öffnet sich.</td></tr>
-<tr><th>Unterlagen</th><td>${L('TFE1_EK_310-Leitsituation-Optoelektronik-28.pdf','Leitsituation')} · ${INFO1} · ${INFO2} · ${L('TFE1_EK_321-Labor-A-LED-Fotodiode-28.pdf','Labor A')} · ${L('TFE1_EK_331-Labor-B-Optokoppler-28.pdf','Labor B')} · ${L('TFE1_EK_340-Lernkarten-28.pdf','Lernkarten')} · ${L('TFE1_EK_390-Hilfekarten-28.pdf','Hilfekarten')} · ${L('TFE1_EK_391-Punktmatrix-28.pdf','Punktmatrix')} · Tabellenbuch · Taschenrechner</td></tr></table></div>
+<tr><th>Unterlagen</th><td>${L('310_EK_Leitsituation-Optoelektronik_27.pdf','Leitsituation')} · ${INFO1} · ${INFO2} · ${L('321_EK_Labor-A-LED-Fotodiode_27.pdf','Labor A')} · ${L('331_EK_Labor-B-Optokoppler_27.pdf','Labor B')} · ${L('340_EK_Lernkarten_27.pdf','Lernkarten')} · ${L('390_EK_Hilfekarten_27.pdf','Hilfekarten')} · ${L('391_EK_Punktmatrix_27.pdf','Punktmatrix')} · Tabellenbuch · Taschenrechner</td></tr></table></div>
 <button class="los" onclick="akt=0;st.set('akt',0);if(!st.get('t0'))st.set('t0',Date.now());zeige()">Raum 1 betreten</button>`;
 const R=[];
 R[0]=()=>`<h2>Raum 1 · Das Farbregal</h2>
@@ -146,19 +146,19 @@ ${hilfe('h5','Denken Sie an ein Glas Wasser: Von der Seite schräg betrachtet sp
 <button class="los" onclick="pruef(4)">Lösung prüfen</button><div class="fb" id="fb"></div>`;
 R[5]=()=>`<h2>Labor-Siegel</h2>
 <p>Der Prüfstand nimmt nur Codes von Teams an, die die Bauteile auch selbst gemessen haben. Tragen Sie Ihre <b>Messwerte</b> ein. Liegen sie im Bereich der Datenblätter, erhalten Sie das Siegel.</p>
-<div class="box"><h3>Siegel A · LEDs und Fotodiode (Woche 17, ${L('TFE1_EK_321-Labor-A-LED-Fotodiode-28.pdf','Labor A')}) ${siegel.A?'<span class="ok">✔ erteilt</span>':''}</h3>
+<div class="box"><h3>Siegel A · LEDs und Fotodiode (Woche 17, ${L('321_EK_Labor-A-LED-Fotodiode_27.pdf','Labor A')}) ${siegel.A?'<span class="ok">✔ erteilt</span>':''}</h3>
 <div class="zeile"><label>U<sub>F</sub> rot bei 10 mA <input id="la1"> V</label><label>U<sub>F</sub> weiß <input id="la2"> V</label><label>U<sub>F</sub> IR <input id="la3"> V</label></div>
 <div class="zeile" style="margin-top:6px"><label>U<sub>R</sub> Fotodiode abgedunkelt <input id="la4"> V</label><label>U<sub>R</sub> mit Handylampe <input id="la5"> V</label></div>
 <button class="los" onclick="siegelA()">Siegel A prüfen</button><div class="fb" id="fbA"></div></div>
-<div class="box"><h3>Siegel B · Optokoppler (Woche 18, ${L('TFE1_EK_331-Labor-B-Optokoppler-28.pdf','Labor B')}) ${siegel.B?'<span class="ok">✔ erteilt</span>':''}</h3>
+<div class="box"><h3>Siegel B · Optokoppler (Woche 18, ${L('331_EK_Labor-B-Optokoppler_27.pdf','Labor B')}) ${siegel.B?'<span class="ok">✔ erteilt</span>':''}</h3>
 <div class="zeile"><label>I<sub>F</sub> gemessen <input id="lb1"> mA</label><label>I<sub>C</sub> gemessen <input id="lb2"> mA</label></div>
 <button class="los" onclick="siegelB()">Siegel B prüfen</button><div class="fb" id="fbB"></div></div>`;
 R[6]=()=>{const ok=siegel.A&&siegel.B;return `<h2>Freigabe des Prüfstands EOL-7</h2>
 ${ok?`<div class="box"><h3>Geben Sie den Freigabecode und Ihr Team ein.</h3><div class="zeile"><label>Code <input id="fc" style="width:120px"></label><label>Team <input id="ft" style="width:240px" placeholder="Namen (nur Vornamen)"></label></div>
 <button class="los" onclick="freigabe()">Prüfstand freigeben</button><div class="fb" id="fb"></div></div>`:
 `<div class="story">Noch nicht möglich: Es fehlen ${!siegel.A?'Siegel A':''}${!siegel.A&&!siegel.B?' und ':''}${!siegel.B?'Siegel B':''} aus dem Labor.</div>`}
-<div class="box"><h3>Danach: Lernkarten</h3><p>Erstellen Sie im Team die Lernkarten (${L('TFE1_EK_340-Lernkarten-28.pdf','Vorlage Lernkarten')}): Je Raum eine Karte mit Begriff, Formel oder Merksatz und einem Rechenbeispiel mit <b>eigenen</b> Zahlen. Die Karten bekommt das nächste Team.</p>
-<p>Zum Abschluss: ${L('TFE1_EK_391-Punktmatrix-28.pdf','Punktmatrix')} ausfüllen · Methodenblatt <a target="_blank" rel="noopener" href="https://bs1-et.github.io/BS1-Methoden/#selbstreflexion">Selbstreflexion</a></p></div>`};
+<div class="box"><h3>Danach: Lernkarten</h3><p>Erstellen Sie im Team die Lernkarten (${L('340_EK_Lernkarten_27.pdf','Vorlage Lernkarten')}): Je Raum eine Karte mit Begriff, Formel oder Merksatz und einem Rechenbeispiel mit <b>eigenen</b> Zahlen. Die Karten bekommt das nächste Team.</p>
+<p>Zum Abschluss: ${L('391_EK_Punktmatrix_27.pdf','Punktmatrix')} ausfüllen · Methodenblatt <a target="_blank" rel="noopener" href="https://bs1-et.github.io/BS1-Methoden/#selbstreflexion">Selbstreflexion</a></p></div>`};
 const CHK={
  0:async()=>{const a=['m1','m2','m3'].map(v).join('|');const l=num(v('lam'));const lr=r(l,10);
    const okA=await h('r1a:'+a)==='18ed8d0b98a8d982',okB=!isNaN(l)&&await h('r1b:'+lr)==='bbd0671c7574e68e';
